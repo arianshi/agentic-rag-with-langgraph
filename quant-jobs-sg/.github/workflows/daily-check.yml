@@ -1,5 +1,7 @@
-# Daily quant-dev job check. Active once this directory is split out into
-# its own repository (workflows in a subdirectory of a parent repo do not run).
+# Daily quant-dev job check + website publish. Active once this directory is
+# split out into its own repository (workflows in a subdirectory of a parent
+# repo do not run). For the Pages deploy, enable Settings -> Pages ->
+# Source: "GitHub Actions" in that repository.
 name: Daily quant jobs check
 
 on:
@@ -9,6 +11,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   check:
@@ -23,18 +27,40 @@ jobs:
       - name: Run tests
         run: python -m unittest discover -s tests -v
 
-      - name: Generate report
+      - name: Generate reports
         env:
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
         run: |
           python -m quant_jobs_sg --format markdown --output reports/latest.md
-          python -m quant_jobs_sg --format json --output "reports/$(date +%F).json"
+          python -m quant_jobs_sg --format json --output reports/latest.json
+          cp "reports/latest.json" "reports/$(date +%F).json"
 
-      - name: Commit report
+      - name: Commit reports
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add reports/
+          git add -f reports/
           git diff --cached --quiet || git commit -m "chore: daily quant jobs report $(date +%F)"
           git push
+
+      - name: Build website
+        run: |
+          mkdir -p site/reports
+          cp quant_jobs_sg/frontend/index.html site/
+          cp reports/latest.json site/reports/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

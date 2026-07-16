@@ -13,6 +13,10 @@ dependencies = []
 
 [project.scripts]
 quant-jobs-sg = "quant_jobs_sg.cli:main"
+quant-jobs-sg-web = "quant_jobs_sg.web:main"
 
 [tool.setuptools.packages.find]
 include = ["quant_jobs_sg*"]
+
+[tool.setuptools.package-data]
+quant_jobs_sg = ["frontend/*.html"]

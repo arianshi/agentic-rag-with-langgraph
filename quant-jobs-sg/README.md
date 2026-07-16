@@ -52,6 +52,36 @@ quant-jobs-sg --help
 
 Progress logs go to stderr; the report goes to stdout, so piping is safe.
 
+## Website
+
+A built-in website lists all positions with client-side search, a minimum
+salary filter, source filtering, and sorting (relevance, salary, newest,
+company). It works in two modes:
+
+**Live mode** — serve the site with the zero-dependency built-in server;
+`/api/jobs` fetches from the sources on demand and caches results in memory
+(default 15 minutes; the "Refresh data" button bypasses the cache):
+
+```bash
+python -m quant_jobs_sg.web            # http://127.0.0.1:8765
+python -m quant_jobs_sg.web --port 9000 --ttl 600
+```
+
+**Static / offline mode** — serve a previously saved JSON report with no
+network access at all:
+
+```bash
+python -m quant_jobs_sg --format json --output reports/latest.json  # needs network once
+python -m quant_jobs_sg.web --data reports/latest.json
+```
+
+The page itself is a single self-contained file
+(`quant_jobs_sg/frontend/index.html`, no build step, light/dark aware). For
+static hosting such as GitHub Pages, publish that file as `index.html` next
+to a `reports/latest.json` — the daily workflow below does exactly that
+automatically (enable *Settings → Pages → Source: GitHub Actions* in the
+split-out repository).
+
 ## How ranking works
 
 1. Every posting is scored against `filters.KEYWORD_WEIGHTS`; a keyword in

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Dev Positions — Singapore</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --text: #1a2233;
+    --muted: #5c6779;
+    --border: #dde2ea;
+    --accent: #1f5eff;
+    --accent-soft: #e8eeff;
+    --good: #0a7d4f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151c;
+      --surface: #1a1f2a;
+      --text: #e8ecf4;
+      --muted: #97a1b4;
+      --border: #2b3342;
+      --accent: #7aa2ff;
+      --accent-soft: #22304f;
+      --good: #4cc38a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+  header h1 { margin: 0 0 4px; font-size: 26px; }
+  header p { margin: 0; color: var(--muted); }
+  #status { margin-top: 4px; font-size: 13px; }
+  #status.error { color: #c0392b; }
+
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    margin: 20px 0 14px; align-items: end;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 12px; color: var(--muted); }
+  input, select, button {
+    font: inherit; color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px;
+  }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  #search { min-width: 240px; flex: 1; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+
+  .summary { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+
+  .table-wrap {
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  table { border-collapse: collapse; width: 100%; min-width: 760px; }
+  th, td { text-align: left; padding: 10px 14px; vertical-align: top; }
+  thead th {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--muted); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; background: var(--surface);
+  }
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--accent-soft); }
+  td.title a { color: var(--accent); font-weight: 600; text-decoration: none; }
+  td.title a:hover { text-decoration: underline; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .company { color: var(--muted); font-size: 13px; }
+  .salary { color: var(--good); white-space: nowrap; }
+  .kw {
+    display: inline-block; margin: 2px 4px 0 0; padding: 1px 7px;
+    font-size: 11px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .badge {
+    font-size: 11px; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 999px; padding: 1px 7px;
+    white-space: nowrap;
+  }
+  #empty { padding: 32px; text-align: center; color: var(--muted); display: none; }
+  footer { margin-top: 18px; font-size: 12px; color: var(--muted); }
+  footer code { background: var(--surface); border: 1px solid var(--border);
+    border-radius: 4px; padding: 1px 5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Quant Dev Positions — Singapore</h1>
+    <p>Quantitative development roles, ranked by keyword relevance.</p>
+    <p id="status">Loading…</p>
+  </header>
+
+  <div class="controls">
+    <div class="field">
+      <label for="search">Search title / company / keywords</label>
+      <input id="search" type="search" placeholder="e.g. c++, hedge fund, kdb">
+    </div>
+    <div class="field">
+      <label for="minSalary">Min salary (S$/month)</label>
+      <input id="minSalary" type="number" min="0" step="500" placeholder="any">
+    </div>
+    <div class="field">
+      <label for="source">Source</label>
+      <select id="source"><option value="">all</option></select>
+    </div>
+    <div class="field">
+      <label for="sort">Sort by</label>
+      <select id="sort">
+        <option value="relevance">relevance</option>
+        <option value="salary">salary (high first)</option>
+        <option value="date">newest</option>
+        <option value="company">company A–Z</option>
+      </select>
+    </div>
+    <button id="refresh" title="Bypass the server cache and re-fetch sources">Refresh data</button>
+  </div>
+
+  <p class="summary" id="summary"></p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th><th>Position</th><th>Salary</th><th>Posted</th>
+          <th class="num">Score</th><th>Source</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="empty">No positions match the current filters.</div>
+  </div>
+
+  <footer>
+    Live mode: served by <code>python -m quant_jobs_sg.web</code>.
+    Static mode: reads <code>reports/latest.json</code> generated by
+    <code>python -m quant_jobs_sg --format json --output reports/latest.json</code>.
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+let all = [];
+
+const $ = (id) => document.getElementById(id);
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function salaryDisplay(p) {
+  if (p.salary_min == null && p.salary_max == null) return "n/a";
+  const fmt = (v) => (v == null ? "?" : Number(v).toLocaleString("en-SG"));
+  const period = p.salary_period ? "/" + p.salary_period.toLowerCase() : "";
+  return `S$${fmt(p.salary_min)}–${fmt(p.salary_max)}${period}`;
+}
+
+// Comparable monthly salary for filtering/sorting across periods.
+function monthlySalary(p) {
+  const v = p.salary_max ?? p.salary_min;
+  if (v == null) return null;
+  return (p.salary_period || "").toLowerCase() === "annual" ? v / 12 : v;
+}
+
+function normalize(payload) {
+  const postings = Array.isArray(payload) ? payload : (payload.postings || []);
+  const generated = Array.isArray(payload) ? null : payload.generated_at;
+  const mode = Array.isArray(payload) ? "static" : (payload.mode || "api");
+  return { postings, generated, mode };
+}
+
+async function load(refresh = false) {
+  $("status").textContent = "Loading…";
+  $("status").classList.remove("error");
+  const attempts = [
+    "api/jobs" + (refresh ? "?refresh=1" : ""),
+    "reports/latest.json",
+  ];
+  for (const url of attempts) {
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) continue;
+      const data = normalize(await res.json());
+      all = data.postings;
+      const when = data.generated ? new Date(data.generated).toLocaleString() : "unknown time";
+      $("status").textContent =
+        `${all.length} positions · data from ${data.mode} · generated ${when}`;
+      populateSources();
+      render();
+      return;
+    } catch (err) { /* try next */ }
+  }
+  $("status").textContent =
+    "Could not load data. Start the server with `python -m quant_jobs_sg.web`, " +
+    "or generate reports/latest.json with the CLI for static hosting.";
+  $("status").classList.add("error");
+  render();
+}
+
+function populateSources() {
+  const select = $("source");
+  const current = select.value;
+  const sources = [...new Set(all.map((p) => p.source))].sort();
+  select.innerHTML = '<option value="">all</option>' +
+    sources.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+  select.value = sources.includes(current) ? current : "";
+}
+
+function filtered() {
+  const q = $("search").value.trim().toLowerCase();
+  const minSalary = Number($("minSalary").value) || 0;
+  const source = $("source").value;
+  let rows = all.filter((p) => {
+    if (source && p.source !== source) return false;
+    if (minSalary) {
+      const m = monthlySalary(p);
+      if (m !== null && m < minSalary) return false; // keep unknown salaries
+    }
+    if (q) {
+      const hay = [p.title, p.company, (p.matched_keywords || []).join(" ")]
+        .join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const sort = $("sort").value;
+  const by = {
+    relevance: (a, b) => (b.relevance || 0) - (a.relevance || 0),
+    salary: (a, b) => (monthlySalary(b) ?? -1) - (monthlySalary(a) ?? -1),
+    date: (a, b) => String(b.posted_date || "").localeCompare(String(a.posted_date || "")),
+    company: (a, b) => String(a.company).localeCompare(String(b.company)),
+  }[sort];
+  rows.sort(by);
+  return rows;
+}
+
+function render() {
+  const rows = filtered();
+  $("summary").textContent =
+    rows.length === all.length
+      ? `Showing all ${all.length} positions.`
+      : `Showing ${rows.length} of ${all.length} positions.`;
+  $("empty").style.display = rows.length ? "none" : "block";
+  $("rows").innerHTML = rows.map((p, i) => {
+    const title = p.url
+      ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.title)}</a>`
+      : esc(p.title);
+    const kws = (p.matched_keywords || []).slice(0, 6)
+      .map((k) => `<span class="kw">${esc(k)}</span>`).join("");
+    const employment = p.employment_type
+      ? ` <span class="badge">${esc(p.employment_type)}</span>` : "";
+    return `<tr>
+      <td class="num">${i + 1}</td>
+      <td class="title">${title}${employment}
+        <div class="company">${esc(p.company)}</div>
+        <div>${kws}</div></td>
+      <td class="salary">${esc(salaryDisplay(p))}</td>
+      <td>${esc(p.posted_date || "n/a")}</td>
+      <td class="num">${esc(p.relevance ?? "")}</td>
+      <td><span class="badge">${esc(p.source)}</span></td>
+    </tr>`;
+  }).join("");
+}
+
+for (const id of ["search", "minSalary"]) $(id).addEventListener("input", render);
+for (const id of ["source", "sort"]) $(id).addEventListener("change", render);
+$("refresh").addEventListener("click", () => load(true));
+
+load();
+</script>
+</body>
+</html>
