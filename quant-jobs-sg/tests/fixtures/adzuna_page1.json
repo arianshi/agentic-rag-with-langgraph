@@ -1,0 +1,29 @@
+{
+  "count": 2,
+  "results": [
+    {
+      "id": "5100000001",
+      "title": "Quantitative Developer (C++, Low Latency)",
+      "description": "Proprietary trading firm seeks quant developer for low latency market making systems. C++, kdb, Python.",
+      "company": { "display_name": "Alpha Trading Pte Ltd" },
+      "redirect_url": "https://www.adzuna.sg/details/5100000001",
+      "salary_min": 180000.0,
+      "salary_max": 280000.0,
+      "contract_time": "full_time",
+      "created": "2026-07-09T04:12:00Z",
+      "location": { "display_name": "Singapore" }
+    },
+    {
+      "id": "5100000002",
+      "title": "Quant Engineer - Hedge Fund",
+      "description": "Global hedge fund building algorithmic trading and execution research platforms in Python and Rust.",
+      "company": { "display_name": "Delta Asset Management" },
+      "redirect_url": "https://www.adzuna.sg/details/5100000002",
+      "salary_min": 200000.0,
+      "salary_max": 320000.0,
+      "contract_time": "full_time",
+      "created": "2026-07-11T09:30:00Z",
+      "location": { "display_name": "Singapore" }
+    }
+  ]
+}

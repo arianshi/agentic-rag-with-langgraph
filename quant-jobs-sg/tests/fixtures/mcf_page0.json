@@ -1,0 +1,68 @@
+{
+  "total": 3,
+  "results": [
+    {
+      "uuid": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+      "title": "Quantitative Developer (C++, Low Latency)",
+      "description": "<p>Join our proprietary trading desk building low latency execution and market data systems in C++ and Python. Experience with algorithmic trading required.</p>",
+      "minimumYearsExperience": 3,
+      "postedCompany": { "name": "Alpha Trading Pte Ltd" },
+      "employmentTypes": [{ "id": 7, "employmentType": "Full Time" }],
+      "salary": {
+        "minimum": 12000,
+        "maximum": 20000,
+        "type": { "id": 4, "salaryType": "Monthly" }
+      },
+      "metadata": {
+        "jobPostId": "MCF-2026-0512345",
+        "jobDetailsUrl": "https://www.mycareersfuture.gov.sg/job/banking-finance/quantitative-developer-alpha-trading-a1b2c3d4e5f60718293a4b5c6d7e8f90",
+        "originalPostingDate": "2026-07-01",
+        "newPostingDate": "2026-07-10",
+        "expiryDate": "2026-08-10",
+        "totalNumberJobApplication": 25
+      }
+    },
+    {
+      "uuid": "b2c3d4e5f60718293a4b5c6d7e8f90a1",
+      "title": "Quantitative Research Intern",
+      "description": "<p>Internship on the quant research team. Python, statistics.</p>",
+      "minimumYearsExperience": 0,
+      "postedCompany": { "name": "Beta Capital" },
+      "employmentTypes": [{ "id": 8, "employmentType": "Internship" }],
+      "salary": {
+        "minimum": 1500,
+        "maximum": 2500,
+        "type": { "id": 4, "salaryType": "Monthly" }
+      },
+      "metadata": {
+        "jobPostId": "MCF-2026-0512346",
+        "jobDetailsUrl": "/job/banking-finance/quantitative-research-intern-beta-capital-b2c3d4e5f60718293a4b5c6d7e8f90a1",
+        "originalPostingDate": "2026-07-05",
+        "newPostingDate": "2026-07-05",
+        "expiryDate": "2026-08-05",
+        "totalNumberJobApplication": 90
+      }
+    },
+    {
+      "uuid": "c3d4e5f60718293a4b5c6d7e8f90a1b2",
+      "title": "Software Engineer, Payments",
+      "description": "<p>Build payment infrastructure in Java. No trading involvement.</p>",
+      "minimumYearsExperience": 2,
+      "postedCompany": { "name": "Gamma Fintech" },
+      "employmentTypes": [{ "id": 7, "employmentType": "Full Time" }],
+      "salary": {
+        "minimum": 6000,
+        "maximum": 9000,
+        "type": { "id": 4, "salaryType": "Monthly" }
+      },
+      "metadata": {
+        "jobPostId": "MCF-2026-0512347",
+        "jobDetailsUrl": "https://www.mycareersfuture.gov.sg/job/information-technology/software-engineer-payments-gamma-fintech-c3d4e5f60718293a4b5c6d7e8f90a1b2",
+        "originalPostingDate": "2026-07-08",
+        "newPostingDate": "2026-07-08",
+        "expiryDate": "2026-08-08",
+        "totalNumberJobApplication": 40
+      }
+    }
+  ]
+}

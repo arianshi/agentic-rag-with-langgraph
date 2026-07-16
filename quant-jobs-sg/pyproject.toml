@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quant-jobs-sg"
+version = "0.1.0"
+description = "Check quantitative development positions in Singapore"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+quant-jobs-sg = "quant_jobs_sg.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["quant_jobs_sg*"]

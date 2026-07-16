@@ -1,0 +1,40 @@
+# Daily quant-dev job check. Active once this directory is split out into
+# its own repository (workflows in a subdirectory of a parent repo do not run).
+name: Daily quant jobs check
+
+on:
+  schedule:
+    - cron: "0 1 * * 1-5" # 09:00 SGT, weekdays
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Generate report
+        env:
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+        run: |
+          python -m quant_jobs_sg --format markdown --output reports/latest.md
+          python -m quant_jobs_sg --format json --output "reports/$(date +%F).json"
+
+      - name: Commit report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add reports/
+          git diff --cached --quiet || git commit -m "chore: daily quant jobs report $(date +%F)"
+          git push
